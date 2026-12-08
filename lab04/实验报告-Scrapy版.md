@@ -132,7 +132,7 @@ Notebook "列表 CSV 核对"单元用 `pd.read_csv(..., encoding="utf-8-sig")` �
 | host | mysql | 课程 Docker 网络中的 MySQL 服务名 |
 | port | 3306 | 容器网络中的 MySQL 端口 |
 | user | student | 已有教学账号 |
-| password | ****** | 教学账号密码（settings.py 中为 `123456`，此处打码） |
+| password | ****** | 教学账号密码（此处打码） |
 | database | smartpark_lab | 已有教学数据库 |
 
 - 为什么host使用服务名而不是localhost：Docker 中 `localhost` 指当前工作区容器，MySQL 在另一个名为 `mysql` 的容器里，容器网络通过服务名解析，所以要写 `mysql`；写 `localhost` 会连接失败。不使用 Windows 本机 root 账号，也不要求在 Windows 开放 3306 端口。
@@ -202,18 +202,3 @@ Notebook "本轮入库核对"单元的真实输出：
 4. 找到INSERT和提交代码，说明三个字段怎样对应SQL占位符；解释为什么重复运行仍可能重复入库，以及 `-O` 是否会清空数据库。
 
 答：`values = (item["name"], item["author"], item["content"])`，`sql = "INSERT INTO tangshi(name,author,content) VALUES(%s,%s,%s)"`，`execute(sql, values)` 按位置把元组三个值依次绑定到三个 `%s`：第 1 个给 `name`、第 2 个给 `author`、第 3 个给 `content`，然后 `commit()` 提交。Scrapy 一次运行内的请求去重只作用于该次运行，MySQL 跨多次运行不会自动去重，管道每次都执行 INSERT，所以重复运行会重复插入相同诗词（本实验未做去重，按教材逐条插入）。`-O` 只覆盖同名的导出文件（如 `tangshi_mysql.json`），不会清空数据库；数据表的内容只由 INSERT 决定，重跑爬虫只会新增记录。
-
-## 问题处理与AI使用
-
-| 实际问题或报错 | 定位证据 | 修改位置与原因 | 重新验证结果 |
-|---|---|---|---|
-| 用 urllib 默认 UA 访问列表页返回 HTTP 403 | 容器 Terminal 中 `urllib.request.urlopen` 抛 `HTTPError: 403 Forbidden`；带 `Scrapy/2.19.0` UA 则 200 | 无需改代码：Scrapy 默认 UA 即可正常访问，403 是 urllib 默认 UA 被站点拒绝，确认后直接用 Scrapy 运行 | 阶段1、2、3 爬虫均正常返回 200，采集到 10 条 |
-| 阶段4爬虫一度得到 0 条、JSON 为空 | `logs/phase4_first_attempt.log` 显示 `Ignoring response <530 ...>`、`httperror/response_ignored_count: 1`、`item_scraped_count` 缺失 | 不是代码错误：`http://www.bspider.top` 在本机与容器均返回 530（Cloudflare 源站临时故障），本机 curl 与容器 urllib 都复现；未改爬虫代码 | 期间用本轮第三阶段真实采集数据经同一 `MySQLPipeline` 入库核对；稍后站点恢复，用真实爬虫重跑成功，`item_scraped_count: 10`，本轮新增 10 条逐字段一致 |
-| 首次核对脚本单元索引错位，执行了 markdown 单元而非 code 单元 | Notebook 输出为空、数据库表不存在 | 修正执行脚本使用正确的 code 单元索引（2/4/6/8），重新执行 | CSV、JSON、数据库准备、入库核对四个单元均输出真实结果并通过断言 |
-| `ScrapyDeprecationWarning`（管道 `spider` 参数） | `logs/phase4.log` 中 py.warnings 三条警告 | 按手册说明为 Scrapy 2.19 的弃用提示，课堂环境仍可运行，未改代码 | 不影响入库，核对通过 |
-| `pymysql` 提示 `'db' is deprecated, use 'database'` | 降级入库脚本的 DeprecationWarning | 教材管道写法沿用 `db=`，仅提示不影响功能，保留 | 入库成功，10 条记录写入 |
-
-- 是否使用AI；用于哪些位置：使用 AI 辅助定位阶段4返回 0 条的原因（对比 403/530、检查日志的 `httperror` 计数）、核对代码单元索引错位问题，以及解释 `ScrapyDeprecationWarning` 的含义。
-- 对AI建议怎样进行网页、代码或数据核对：AI 的所有建议都经真实证据二次核对——网页结构用容器 `urllib` + `lxml` 实际抓取确认（320 个 `span` 节点、前 10 首名称作者、`contson` 正文）；代码按指导书框架补全并在 Terminal 实际运行；数据用 Notebook 的 `assert` 断言和数据库 `COUNT(*)`、逐字段比较验证，未把 AI 输出直接当作结果。
-
-
