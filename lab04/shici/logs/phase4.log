@@ -1,0 +1,33 @@
+Spider opened
+2026-12-08 07:22:56 [scrapy.extensions.logstats] INFO: Crawled 0 pages (at 0 pages/min), scraped 0 items (at 0 items/min)
+2026-12-08 07:22:56 [scrapy.extensions.remote_control] INFO: Remote control HTTP server listening on port 38831 (job 524852-50063793f7b94075a9ec65e7558a3d8f)
+2026-12-08 07:23:11 [scrapy.core.engine] INFO: Closing spider (finished)
+2026-12-08 07:23:11 [scrapy.extensions.feedexport] INFO: Stored json feed (10 items) in: data/tangshi_mysql.json
+2026-12-08 07:23:11 [scrapy.statscollectors] INFO: Dumping Scrapy stats:
+{'downloader/request_bytes': 3560,
+ 'downloader/request_count': 12,
+ 'downloader/request_method_count/GET': 12,
+ 'downloader/response_bytes': 94591,
+ 'downloader/response_count': 12,
+ 'downloader/response_status_count/200': 11,
+ 'downloader/response_status_count/301': 1,
+ 'elapsed_time_seconds': 15.640393799985759,
+ 'feedexport/success_count/FileFeedStorage': 1,
+ 'finish_reason': 'finished',
+ 'finish_time': datetime.datetime(2026, 12, 8, 7, 23, 11, 733746, tzinfo=datetime.timezone.utc),
+ 'httpcompression/response_bytes': 306023,
+ 'httpcompression/response_count': 11,
+ 'item_scraped_count': 10,
+ 'items_per_minute': 40.0,
+ 'log_count/INFO': 3,
+ 'memusage/max': 82018304,
+ 'memusage/startup': 82018304,
+ 'request_depth_max': 1,
+ 'response_received_count': 11,
+ 'responses_per_minute': 44.0,
+ 'scheduler/dequeued': 12,
+ 'scheduler/dequeued/memory': 12,
+ 'scheduler/enqueued': 12,
+ 'scheduler/enqueued/memory': 12,
+ 'start_time': datetime.datetime(2026, 12, 8, 7, 22, 56, 94842, tzinfo=datetime.timezone.utc)}
+2026-12-08 07:23:11 [scrapy.core.engine] INFO: Spider closed (finished)
